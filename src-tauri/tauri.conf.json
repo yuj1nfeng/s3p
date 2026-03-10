@@ -71,23 +71,5 @@
       },
       "appimage": {}
     }
-  },
-  "plugins": {
-    "fs": {
-      "all": true,
-      "scope": ["**"]
-    },
-    "dialog": {
-      "all": true
-    },
-    "shell": {
-      "all": true,
-      "scope": []
-    },
-    "log": {
-      "tauri.conf": true,
-      "colors": true,
-      "level": "debug"
-    }
   }
 }

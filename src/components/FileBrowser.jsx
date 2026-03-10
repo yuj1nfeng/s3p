@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import './FileBrowser.css'
 
-export default function FileBrowser({ 
+export default function FileBrowser({
   connection,
   currentBucket,
   currentPath,
@@ -13,9 +13,10 @@ export default function FileBrowser({
   const [loading, setLoading] = useState(false)
   const [selectedBucket, setSelectedBucket] = useState(currentBucket || '')
   const [path, setPath] = useState(currentPath || '')
+  const [bucketLoading, setBucketLoading] = useState(false)
 
   useEffect(() => {
-    if (connection && !currentBucket) {
+    if (connection) {
       loadBuckets()
     }
   }, [connection])
@@ -27,15 +28,26 @@ export default function FileBrowser({
   }, [selectedBucket, path])
 
   async function loadBuckets() {
+    setBucketLoading(true)
     try {
       const { invoke } = window.__TAURI__.core
       const result = await invoke('list_buckets', { connId: connection.id })
-      if (result.success) {
-        setBuckets(result.data || [])
-        onBucketChange(result.data?.[0]?.name || null)
+      console.log('存储桶列表结果:', result)
+      if (result && result.success && result.data) {
+        setBuckets(result.data)
+        // 如果有存储桶，选择第一个
+        if (result.data.length > 0 && !currentBucket) {
+          const firstBucket = result.data[0].name
+          setSelectedBucket(firstBucket)
+          onBucketChange(firstBucket)
+        }
+      } else if (result && result.error) {
+        console.error('获取存储桶失败:', result.error)
       }
     } catch (error) {
       console.error('加载存储桶失败:', error)
+    } finally {
+      setBucketLoading(false)
     }
   }
 
@@ -48,8 +60,11 @@ export default function FileBrowser({
         bucket: selectedBucket,
         prefix: path
       })
-      if (result.success) {
-        setObjects(result.data || [])
+      console.log('对象列表结果:', result)
+      if (result && result.success && result.data) {
+        setObjects(result.data)
+      } else if (result && result.error) {
+        console.error('获取对象失败:', result.error)
       }
     } catch (error) {
       console.error('加载对象失败:', error)

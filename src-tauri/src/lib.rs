@@ -2,7 +2,6 @@ mod commands;
 mod s3_client;
 mod types;
 
-use commands::*;
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -19,7 +18,7 @@ pub fn run() {
             commands::list_connections,
             commands::test_connection,
             commands::update_connection,
-            
+
             // S3 操作
             commands::list_buckets,
             commands::list_objects,
@@ -29,11 +28,11 @@ pub fn run() {
             commands::create_bucket,
             commands::delete_bucket,
             commands::get_file_url,
-            
+
             // 文件传输
             commands::transfer_file,
             commands::sync_files,
-            
+
             // 系统功能
             commands::open_in_finder,
             commands::get_system_info,
@@ -41,6 +40,7 @@ pub fn run() {
         .setup(|app| {
             // 初始化应用
             log::info!("S3P 应用启动");
+            log::info!("可用窗口：{:?}", app.webview_windows());
             Ok(())
         })
         .run(tauri::generate_context!())

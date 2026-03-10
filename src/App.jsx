@@ -20,6 +20,7 @@ function App() {
     try {
       const { invoke } = window.__TAURI__.core
       const list = await invoke('list_connections')
+      console.log('连接列表:', list)
       setConnections(list)
       if (list.length > 0 && !selectedConnection) {
         setSelectedConnection(list[0])
@@ -30,6 +31,7 @@ function App() {
   }
 
   function handleSelectConnection(conn) {
+    console.log('选择连接:', conn)
     setSelectedConnection(conn)
     setCurrentBucket(null)
     setCurrentPath('')
@@ -44,6 +46,16 @@ function App() {
     loadConnections()
   }
 
+  function handleBucketChange(bucket) {
+    console.log('存储桶变化:', bucket)
+    setCurrentBucket(bucket)
+  }
+
+  function handlePathChange(path) {
+    console.log('路径变化:', path)
+    setCurrentPath(path)
+  }
+
   return (
     <div className="app">
       <Sidebar
@@ -52,15 +64,16 @@ function App() {
         onSelectConnection={handleSelectConnection}
         onAddConnection={handleAddConnection}
       />
-      
+
       <main className="main-content">
         {selectedConnection ? (
           <FileBrowser
+            key={selectedConnection.id}
             connection={selectedConnection}
             currentBucket={currentBucket}
             currentPath={currentPath}
-            onBucketChange={setCurrentBucket}
-            onPathChange={setCurrentPath}
+            onBucketChange={handleBucketChange}
+            onPathChange={handlePathChange}
           />
         ) : (
           <div className="welcome">

@@ -82,18 +82,27 @@ impl S3Manager {
         let client = self.get_client(conn_id).await
             .ok_or_else(|| anyhow::anyhow!("连接不存在"))?;
 
+        log::info!("获取存储桶列表，连接 ID: {}", conn_id);
+        
         let resp = client.list_buckets().send().await?;
+        log::info!("存储桶列表响应：{:?}", resp.buckets());
+        
         let buckets: Vec<S3Bucket> = resp.buckets()
             .iter()
             .map(|b| S3Bucket {
                 name: b.name().unwrap_or("").to_string(),
                 creation_date: b.creation_date()
-                    .map(|d| d.to_chrono_utc().to_rfc3339())
+                    .map(|d| {
+                        chrono::DateTime::from_timestamp(d.secs(), d.subsec_nanos())
+                            .map(|dt| dt.to_rfc3339())
+                            .unwrap_or_default()
+                    })
                     .unwrap_or_default(),
                 region: String::new(),
             })
             .collect();
 
+        log::info!("解析后的存储桶列表：{:?}", buckets);
         Ok(buckets)
     }
 
@@ -121,7 +130,11 @@ impl S3Manager {
                 key: obj.key().unwrap_or("").to_string(),
                 size: obj.size().unwrap_or(0) as u64,
                 last_modified: obj.last_modified()
-                    .map(|d| d.to_chrono_utc().to_rfc3339())
+                    .map(|d| {
+                        chrono::DateTime::from_timestamp(d.secs(), d.subsec_nanos())
+                            .map(|dt| dt.to_rfc3339())
+                            .unwrap_or_default()
+                    })
                     .unwrap_or_default(),
                 etag: obj.e_tag().unwrap_or("").to_string(),
                 storage_class: obj.storage_class()
